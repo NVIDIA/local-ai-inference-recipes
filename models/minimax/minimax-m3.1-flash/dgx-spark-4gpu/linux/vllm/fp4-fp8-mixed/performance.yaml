@@ -1,0 +1,64 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: LicenseRef-NvidiaProprietary
+#
+# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual
+# property and proprietary rights in and to this material, related
+# documentation and any modifications thereto. Any use, reproduction,
+# disclosure or distribution of this material and related documentation
+# is subject to the Apache 2.0 License
+#
+# Disclaimer: This Local AI Inference Recipes Repo and its recipes are
+# provided for informational purposes only and were created with AI
+# assistance. They must be independently reviewed and validated for
+# accuracy before use. NVIDIA assumes no liability for any use of these
+# recipes or reliance upon them.
+
+schema_version: 2
+launch_id: default
+measured_at: 2026-11-19
+
+harness:
+  name: aiperf
+  version: 0.13.0
+
+system:
+  label: 4× NVIDIA DGX Spark (128 GB per node)
+  accelerator: NVIDIA GB10
+  accelerator_count: 4
+  operating_system: linux
+  os_version: Ubuntu 24.04.5 LTS
+  driver_version: "580.142"
+  cuda_version: "13.0.2"
+
+software:
+  model_revision: 76faee1b4ac0f412e547781172e94548a6526a88
+  backend_version: 0.34.0
+  agentperf_version: "0.3.4"
+  runtime_revision: sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1
+
+profiles:
+  - id: coding
+    harnesses:
+      - name: aiperf
+        version: 0.13.0
+      - name: agentperf-local
+        version: 0.3.4
+    workload:
+      input_tokens: null
+      dataset: nvidia/SPEED-Bench
+      profile: qualitative
+      category: coding
+      context_tokens: 262144
+      input_tokens_min: 218
+      input_tokens_max: 3991
+      input_tokens_total: 7576
+      output_tokens: 8192
+      concurrency: 1
+      requests: 10
+      warmup_requests: 3
+    results:
+      decode_tokens_per_second_mean: 46.5614
+      e2e_latency_ms_mean: 783069.613327738
+    result_harness:
+      decode_tokens_per_second_mean: aiperf
+      e2e_latency_ms_mean: agentperf-local

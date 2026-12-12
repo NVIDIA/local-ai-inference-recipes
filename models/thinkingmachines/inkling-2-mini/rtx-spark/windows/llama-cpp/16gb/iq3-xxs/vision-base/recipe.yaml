@@ -1,0 +1,71 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: LicenseRef-NvidiaProprietary
+#
+# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual
+# property and proprietary rights in and to this material, related
+# documentation and any modifications thereto. Any use, reproduction,
+# disclosure or distribution of this material and related documentation
+# is subject to the Apache 2.0 License
+#
+# Disclaimer: This Local AI Inference Recipes Repo and its recipes are
+# provided for informational purposes only and were created with AI
+# assistance. They must be independently reviewed and validated for
+# accuracy before use. NVIDIA assumes no liability for any use of these
+# recipes or reliance upon them.
+
+schema_version: 4
+title: thinkingmachines/Inkling-2-Mini (Vision) · RTX Spark · 16GB budget · IQ3_XXS
+model: thinkingmachines/inkling-2-mini
+hardware: rtx-spark
+platform:
+  os: windows
+  execution: native
+backend: llama-cpp
+backend_version: "b13075"
+backend_min_version: "b12949"
+min_vidmem_gb: 16
+variant: vision-base
+status: experimental
+prerequisites:
+  - "A CUDA-enabled Windows ARM64 llama.cpp build b13075 (commit c0bdc415ba4e845d6d26dc952148a2be50bd4201) with llama-server.exe on PATH."
+  - "Network access for llama-server to download and cache the named Hugging Face target, projector GGUF files."
+limitations: null
+precision:
+  label: IQ3_XXS
+checkpoint:
+  target: https://huggingface.co/unsloth/Inkling-2-Mini-GGUF/blob/8078d149286eec7193795413b9e0643da6d11fa1/Inkling-2-Mini-UD-IQ3_XXS.gguf
+  target_label: unsloth/Inkling-2-Mini-GGUF/Inkling-2-Mini-UD-IQ3_XXS.gguf
+  draft: null
+  draft_label: null
+concurrency: 1
+topology: null
+sampling: "Target backend sampling: ON; temperature 1; top-p 1; top-k 0; min-p 0. Set reasoning_effort to none in benchmark requests."
+security: null
+runtime: null
+serve:
+  label: Launch vision
+  target: single-node
+  instructions: Run in PowerShell with llama-server.exe on PATH. The server downloads and caches the named GGUF files. The model files linked above identify the selected revisions.
+  command: |
+    llama-server.exe -hf "unsloth/Inkling-2-Mini-GGUF" `
+      -hff "Inkling-2-Mini-UD-IQ3_XXS.gguf" `
+      --mmproj-url "https://huggingface.co/ggml-org/Inkling-2-Mini-GGUF/resolve/0bdc580634ceac4c4d921f452777bf44228de9af/mmproj-Inkling-2-Mini-Q8_0.gguf" `
+      -c 131072 `
+      -np 1 `
+      --fit off `
+      -b 512 `
+      -ub 256 `
+      -ctk q8_0 `
+      -ctv q8_0 `
+      --ctx-checkpoints 1 `
+      --cache-ram 0 `
+      --image-max-tokens 256 `
+      --backend-sampling `
+      --temp 1 `
+      --top-p 1 `
+      --top-k 0 `
+      --min-p 0 `
+      --port 9931
+  port: 9931
+  api_model: unsloth/Inkling-2-Mini-GGUF
+notes: "Vision projector - [https://huggingface.co/ggml-org/Inkling-2-Mini-GGUF/resolve/0bdc580634ceac4c4d921f452777bf44228de9af/mmproj-Inkling-2-Mini-Q8_0.gguf](https://huggingface.co/ggml-org/Inkling-2-Mini-GGUF/resolve/0bdc580634ceac4c4d921f452777bf44228de9af/mmproj-Inkling-2-Mini-Q8_0.gguf)"

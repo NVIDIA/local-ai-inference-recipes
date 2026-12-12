@@ -1,0 +1,63 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: LicenseRef-NvidiaProprietary
+#
+# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual
+# property and proprietary rights in and to this material, related
+# documentation and any modifications thereto. Any use, reproduction,
+# disclosure or distribution of this material and related documentation
+# is subject to the Apache 2.0 License
+#
+# Disclaimer: This Local AI Inference Recipes Repo and its recipes are
+# provided for informational purposes only and were created with AI
+# assistance. They must be independently reviewed and validated for
+# accuracy before use. NVIDIA assumes no liability for any use of these
+# recipes or reliance upon them.
+
+schema_version: 2
+status: optimized
+launch_id: default
+measured_at: '2026-12-09'
+harness:
+  name: aiperf
+  version: 0.12.0
+system:
+  label: NVIDIA GeForce RTX 5090
+  accelerator: NVIDIA GeForce RTX 5090
+  accelerator_count: 1
+  operating_system: windows
+  os_version: Windows x86_64
+  driver_version: '617.42'
+  cuda_version: '13.5'
+software:
+  model_revision: 3260a77d6f04ad2a5b227b1915b6a1d148140fad
+  backend_version: b12977
+  runtime_revision: 1579b02545274244eb159d204218d8dfab37baf0
+  agentperf_version: 0.3.4
+profiles:
+  - id: coding
+    harnesses:
+      - name: aiperf
+        version: 0.12.0
+      - name: agentperf-local
+        version: 1fe80568c1e4b81b338ef276ccc6874a36d3704d
+    workload:
+      input_tokens: null
+      context_tokens: 98304
+      dataset: nvidia/SPEED-Bench
+      profile: qualitative
+      category: coding
+      conversations: 80
+      output_tokens: 8192
+      concurrency: 1
+      requests: 89
+      warmup_requests: 1
+      tokenizer: mlx-community/Qwen4-35B-A3B-4bit
+      tokenizer_revision: 8f55c0174eea7d6ee46ccaefdc1b59b219800209
+    results:
+      prefill_tokens_per_second_mean: 3448.4272465139775
+      decode_tokens_per_second_mean: 254.37513028961772
+      e2e_latency_ms_mean: 152211.84966664683
+    result_harness:
+      prefill_tokens_per_second_mean: aiperf
+      decode_tokens_per_second_mean: aiperf
+      e2e_latency_ms_mean: agentperf-local

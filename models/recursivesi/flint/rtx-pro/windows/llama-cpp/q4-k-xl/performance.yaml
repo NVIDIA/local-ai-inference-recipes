@@ -1,0 +1,70 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: LicenseRef-NvidiaProprietary
+#
+# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual
+# property and proprietary rights in and to this material, related
+# documentation and any modifications thereto. Any use, reproduction,
+# disclosure or distribution of this material and related documentation
+# is subject to the Apache 2.0 License
+#
+# Disclaimer: This Local AI Inference Recipes Repo and its recipes are
+# provided for informational purposes only and were created with AI
+# assistance. They must be independently reviewed and validated for
+# accuracy before use. NVIDIA assumes no liability for any use of these
+# recipes or reliance upon them.
+
+# Prefill and decode: AIPerf 0.12.0, SPEED-Bench qualitative/coding (custom dataset type speed_bench_coding),
+# 89 requests after 1 warm-up request (all 80 conversations, each once), OSL 8192, concurrency 1, recipe sampling.
+# prefill_ and decode_tokens_per_second_mean are AIPerf's active prefill and decode throughput, each a ratio of
+# totals over the 89 requests (input tokens / time to first token; tokens after the first / decode time).
+# E2E: agentperf-local 0.4.0 (e1258d8a), agentperf-default-v1 replay, tool-choice none;
+# e2e_latency_ms_mean is agentperf's whole-run measured_duration_ms (E2E Completion Time).
+# One run of each benchmark on llama.cpp b12948 (Windows x64 CUDA 13.5 release assets).
+schema_version: 2
+status: optimized
+launch_id: default
+measured_at: '2026-12-03'
+harness:
+  name: aiperf
+  version: 0.12.0
+system:
+  label: NVIDIA RTX PRO 6000 Blackwell Workstation Edition
+  accelerator: NVIDIA RTX PRO 6000 Blackwell Workstation Edition
+  accelerator_count: 1
+  operating_system: windows
+  os_version: Windows x86_64
+  driver_version: '621.14'
+  cuda_version: '13.5'
+software:
+  model_revision: 20468edfc38ab43d6914cc88b08cbecb05d0fc62
+  backend_version: b12948
+  agentperf_version: "0.4.0"
+  runtime_revision: 18264f8ee545896fbca793f5ddeb48b4e53d5d4b
+profiles:
+  - id: coding
+    harnesses:
+      - name: aiperf
+        version: 0.12.0
+      - name: agentperf-local
+        version: e1258d8a266d482d94fa58cba4c5df0135d1ffd3
+    workload:
+      input_tokens: null
+      context_tokens: 98304
+      dataset: nvidia/SPEED-Bench
+      profile: qualitative
+      category: coding
+      conversations: 80
+      throughput_aggregation: request
+      tokenizer: RecursiveSI/flint
+      output_tokens: 8192
+      concurrency: 1
+      requests: 89
+      warmup_requests: 1
+    results:
+      prefill_tokens_per_second_mean: 3067.89
+      decode_tokens_per_second_mean: 257.29
+      e2e_latency_ms_mean: 170547.1
+    result_harness:
+      prefill_tokens_per_second_mean: aiperf
+      decode_tokens_per_second_mean: aiperf
+      e2e_latency_ms_mean: agentperf-local

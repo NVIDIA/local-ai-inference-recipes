@@ -1,0 +1,84 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: LicenseRef-NvidiaProprietary
+#
+# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual
+# property and proprietary rights in and to this material, related
+# documentation and any modifications thereto. Any use, reproduction,
+# disclosure or distribution of this material and related documentation
+# is subject to the Apache 2.0 License
+#
+# Disclaimer: This Local AI Inference Recipes Repo and its recipes are
+# provided for informational purposes only and were created with AI
+# assistance. They must be independently reviewed and validated for
+# accuracy before use. NVIDIA assumes no liability for any use of these
+# recipes or reliance upon them.
+
+schema_version: 4
+title: Qwen/Qwen4-35B-A3B (Vision) · RTX Spark · 48GB / 96GB · Q4_K_M · MTP
+model: qwen/qwen4-35b-a3b
+hardware: rtx-spark
+platform:
+  os: windows
+  execution: native
+backend: llama-cpp
+backend_version: b12986
+min_vidmem_gb: 41
+variant: vision-mtp
+spec_dec: mtp
+status: optimized
+validation:
+  validated_at: '2026-12-09'
+  tested_stack:
+    os_version: Windows ARM64
+    driver: '620.91'
+    cuda: '13.5'
+prerequisites:
+  - CUDA-enabled Windows ARM64 llama.cpp build b12986 (commit 78ab1ed222410777bc1431254de47f2fae04428f) with llama-server.exe on PATH.
+  - Network access for llama-server to download the specified Hugging Face files.
+limitations:
+  - Throughput was measured on text requests with the vision projector loaded.
+precision:
+  label: Q4_K_M
+checkpoint:
+  target: https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF-old/blob/139730111990ae9f6dee8c4660d15a3b7a127c95/Qwen4-35B-A3B-Q4_K_M.gguf
+  target_label: ggml-org/Qwen4-35B-A3B-GGUF-old/Qwen4-35B-A3B-Q4_K_M.gguf
+  draft: https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF-old/blob/139730111990ae9f6dee8c4660d15a3b7a127c95/mtp-Qwen4-35B-A3B-Q4_K_M.gguf
+  draft_label: ggml-org/Qwen4-35B-A3B-GGUF-old/mtp-Qwen4-35B-A3B-Q4_K_M.gguf
+concurrency: 1
+topology: null
+sampling: 'Target backend sampling: OFF; Speculative draft backend sampling: ON; --temp=1; --top-p=0.95; --top-k=20; --min-p=0; --presence-penalty=0; --repeat-penalty=1'
+security: null
+runtime: null
+serve:
+  label: Launch MTP · n=2
+  target: single-node
+  instructions: Run in PowerShell with llama-server.exe on PATH.
+  command: |
+    llama-server.exe -hf ggml-org/Qwen4-35B-A3B-GGUF-old `
+      -hff Qwen4-35B-A3B-Q4_K_M.gguf `
+      --mmproj-url https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF-old/resolve/139730111990ae9f6dee8c4660d15a3b7a127c95/mmproj-Qwen4-35B-A3B-BF16.gguf `
+      --host 127.0.0.1 `
+      --port 9931 `
+      --batch-size 4096 `
+      --ubatch-size 2048 `
+      --ctx-size 98304 `
+      --parallel 1 `
+      -ngl 999 `
+      --n-predict 256 `
+      -fit off `
+      --spec-type draft-mtp `
+      --spec-draft-n-max 2 `
+      -hfrd ggml-org/Qwen4-35B-A3B-GGUF-old `
+      --spec-draft-model mtp-Qwen4-35B-A3B-Q4_K_M.gguf `
+      --spec-draft-backend-sampling `
+      --temp 1 `
+      --top-p 0.95 `
+      --top-k 20 `
+      --min-p 0 `
+      --presence-penalty 0 `
+      --repeat-penalty 1 `
+      --lazy-mode off `
+      --override-tensor '^per_layer_token_embd[.]weight$=CUDA0'
+  port: 9931
+  api_model: ggml-org/Qwen4-35B-A3B-GGUF-old
+notes: 'Projector: [mmproj-Qwen4-35B-A3B-BF16.gguf](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF-old/blob/139730111990ae9f6dee8c4660d15a3b7a127c95/mmproj-Qwen4-35B-A3B-BF16.gguf).'

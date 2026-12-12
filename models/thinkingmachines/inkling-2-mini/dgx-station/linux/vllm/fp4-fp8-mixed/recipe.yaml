@@ -1,0 +1,80 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: LicenseRef-NvidiaProprietary
+#
+# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual
+# property and proprietary rights in and to this material, related
+# documentation and any modifications thereto. Any use, reproduction,
+# disclosure or distribution of this material and related documentation
+# is subject to the Apache 2.0 License
+#
+# Disclaimer: This Local AI Inference Recipes Repo and its recipes are
+# provided for informational purposes only and were created with AI
+# assistance. They must be independently reviewed and validated for
+# accuracy before use. NVIDIA assumes no liability for any use of these
+# recipes or reliance upon them.
+
+schema_version: 4
+title: thinkingmachines/Inkling-2-Mini · DGX Station · vLLM
+model: thinkingmachines/inkling-2-mini
+hardware: dgx-station
+platform:
+  os: linux
+  execution: container
+backend: vllm
+backend_version: 0.1.dev25855+g7cb5dae22
+status: experimental
+precision:
+  label: FP4 + FP8 Mixed
+spec_dec: dspark
+checkpoint:
+  target: https://huggingface.co/thinkingmachines/Inkling-2-Mini
+  target_label: thinkingmachines/Inkling-2-Mini
+  draft: null
+  draft_label: null
+limitations:
+  - The image is built from an unmerged vLLM pull request (vllm-project/vllm#69028); no vLLM release serves this model yet.
+concurrency: 16
+topology:
+  summary: 1× DGX Station
+  gpu_count: 1
+  node_count: 1
+  tensor_parallel_size: 1
+sampling: null
+security: Evaluation configuration only. Host networking exposes vLLM on host interfaces; use a firewall or reverse proxy, a scoped read-only HF token, and an isolated cache. For production, pin tested image, model, and code revisions.
+runtime:
+  kind: container
+  label: Container
+  image: vllm/vllm-openai:inkling-2-mini
+  image_url: https://hub.docker.com/layers/vllm/vllm-openai/inkling-2-mini
+  setup_label: Start container
+  setup_target: single-node
+  setup_instructions: Set `HF_TOKEN` in the host environment. The DGX Station also carries an auxiliary display GPU, so the container is pinned to the GB300 by UUID.
+  setup_command: |
+    GPU_UUID=$(nvidia-smi --query-gpu=uuid,name --format=csv,noheader | \
+      awk -F, '$2 ~ /GB300/ {gsub(/ /,"",$1); print $1; exit}')
+
+    docker run --rm -it \
+      --gpus device="${GPU_UUID:?no GB300 GPU found}" \
+      --ipc host \
+      --network host \
+      --shm-size=16g \
+      --ulimit memlock=-1 \
+      --ulimit stack=67108864 \
+      -e HF_TOKEN \
+      -v ~/.cache/huggingface:/root/.cache/huggingface \
+      --entrypoint /bin/bash \
+      vllm/vllm-openai:inkling-2-mini
+serve:
+  label: Launch
+  target: single-node
+  instructions: null
+  command: |
+    vllm serve thinkingmachines/Inkling-2-Mini \
+      --host 0.0.0.0 \
+      --port 8000 \
+      --tensor-parallel-size 1 \
+      --reasoning-parser inkling \
+      --speculative-config '{"method":"dspark","num_speculative_tokens":7,"draft_sample_method":"probabilistic"}'
+  port: 8000
+  api_model: thinkingmachines/Inkling-2-Mini
+notes: The model runs on a single DGX Station with its full 1,048,576-token context and DSpark speculative decoding from the draft head bundled in the checkpoint. About 234 GiB of GPU memory is in use after load, most of it KV cache.

@@ -1,0 +1,75 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: LicenseRef-NvidiaProprietary
+#
+# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual
+# property and proprietary rights in and to this material, related
+# documentation and any modifications thereto. Any use, reproduction,
+# disclosure or distribution of this material and related documentation
+# is subject to the Apache 2.0 License
+#
+# Disclaimer: This Local AI Inference Recipes Repo and its recipes are
+# provided for informational purposes only and were created with AI
+# assistance. They must be independently reviewed and validated for
+# accuracy before use. NVIDIA assumes no liability for any use of these
+# recipes or reliance upon them.
+
+# Prefill and decode: AIPerf 0.12.0, SPEED-Bench qualitative/coding (custom dataset type speed_bench_coding),
+# 89 requests after 1 warm-up request (all 80 conversations, each once), OSL 8192, concurrency 1, recipe sampling,
+# reasoning effort none: sent as chat_template_kwargs {"reasoning_effort": 0.0}, because AIPerf 0.12.0's --extra-inputs
+# turns the string "none" into null; the chat template renders it the same as reasoning_effort none
+# ("Thinking effort level: 0").
+# prefill_ and decode_tokens_per_second_mean are AIPerf's active prefill and decode throughput (.avg) over the 89 requests.
+# E2E: agentperf-local 0.3.4 (1fe80568), agentperf-default-v1 replay, tool-choice none, reasoning effort none;
+# e2e_latency_ms_mean is agentperf's whole-run measured_duration_ms (E2E Completion Time).
+# One run of each benchmark on llama.cpp b13075 (Windows arm64 CUDA 13.5 release assets), each on a fresh start of the
+# exact recipe command; benchmark clients ran on the same machine at 127.0.0.1.
+# Measured with a 16 GB GPU carveout and a 32 GB-class system memory budget.
+# Text-only workload; projector-loaded cases do not establish image performance.
+schema_version: 2
+launch_id: default
+measured_at: '2026-12-09'
+harness:
+  name: aiperf
+  version: 0.12.0
+system:
+  label: NVIDIA RTX Spark N1X (6144-core Blackwell RTX GPU)
+  accelerator: NVIDIA RTX Spark N1X (6144-core Blackwell RTX GPU)
+  accelerator_count: 1
+  operating_system: windows
+  os_version: Windows 11 Pro 10.0.28000.3086 ARM64
+  driver_version: '621.47'
+  cuda_version: '13.5'
+software:
+  model_revision: 8078d149286eec7193795413b9e0643da6d11fa1
+  backend_version: b13075
+  agentperf_version: 0.3.4
+  runtime_revision: c0bdc415ba4e845d6d26dc952148a2be50bd4201
+profiles:
+  - id: coding
+    harnesses:
+      - name: aiperf
+        version: 0.12.0
+      - name: agentperf-local
+        version: 1fe80568c1e4b81b338ef276ccc6874a36d3704d
+    workload:
+      input_tokens: null
+      context_tokens: 131072
+      dataset: nvidia/SPEED-Bench
+      profile: qualitative
+      category: coding
+      conversations: 80
+      throughput_aggregation: request
+      tokenizer: thinkingmachines/Inkling-2-Mini
+      tokenizer_revision: fcd43a4241eb71e9f56f5f4d4bb125438cc613d9
+      output_tokens: 8192
+      concurrency: 1
+      requests: 89
+      warmup_requests: 1
+    results:
+      prefill_tokens_per_second_mean: 443.8878178921014
+      decode_tokens_per_second_mean: 53.784464205233256
+      e2e_latency_ms_mean: 2585395.957499983
+    result_harness:
+      prefill_tokens_per_second_mean: aiperf
+      decode_tokens_per_second_mean: aiperf
+      e2e_latency_ms_mean: agentperf-local

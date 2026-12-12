@@ -1,0 +1,67 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: LicenseRef-NvidiaProprietary
+#
+# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual
+# property and proprietary rights in and to this material, related
+# documentation and any modifications thereto. Any use, reproduction,
+# disclosure or distribution of this material and related documentation
+# is subject to the Apache 2.0 License
+#
+# Disclaimer: This Local AI Inference Recipes Repo and its recipes are
+# provided for informational purposes only and were created with AI
+# assistance. They must be independently reviewed and validated for
+# accuracy before use. NVIDIA assumes no liability for any use of these
+# recipes or reliance upon them.
+
+# AIPerf 0.12.0 active prefill and decode throughput over 89 measured turns.
+# AA-AgentPerf 0.4.0 completion time covers the full 168-turn replay.
+schema_version: 2
+launch_id: default
+measured_at: '2026-12-09'
+harness:
+  name: aiperf
+  version: 0.12.0
+system:
+  label: NVIDIA GeForce RTX 5090
+  accelerator: NVIDIA GeForce RTX 5090
+  accelerator_count: 1
+  operating_system: windows
+  os_version: Windows build 10.0.26300 (AMD64)
+  driver_version: '617.42'
+software:
+  model_revision: eda186c8d4b5eb09f15caa47e88b6468f9950caf
+  backend_version: b12930
+  agentperf_version: 0.4.0
+  runtime_revision: 7d58ebd90fb169f49ef5c55c953ef8c8e1413096
+profiles:
+  - id: coding
+    harnesses:
+      - name: aiperf
+        version: 0.12.0
+      - name: agentperf-local
+        version: e1258d8a266d482d94fa58cba4c5df0135d1ffd3
+      - name: nvidia-smi
+        version: CLI version unrecorded
+    workload:
+      input_tokens: null
+      context_tokens: 65536
+      dataset: nvidia/SPEED-Bench
+      tokenizer: nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-BF16
+      profile: qualitative
+      category: coding
+      conversations: 80
+      output_tokens: 8192
+      concurrency: 1
+      requests: 89
+      warmup_requests: 1
+      tokenizer_revision: a72c56a64fbff24246ca8ffb44e7e445c1d08631
+    results:
+      prefill_tokens_per_second_mean: 16380.03346500207
+      decode_tokens_per_second_mean: 387.6144809225073
+      e2e_latency_ms_mean: 106283.20399994118
+      peak_gpu_memory_gb_max: 3.037724672
+    result_harness:
+      prefill_tokens_per_second_mean: aiperf
+      decode_tokens_per_second_mean: aiperf
+      e2e_latency_ms_mean: agentperf-local
+      peak_gpu_memory_gb_max: nvidia-smi

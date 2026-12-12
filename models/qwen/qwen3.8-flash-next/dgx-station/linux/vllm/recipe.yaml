@@ -1,0 +1,97 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: LicenseRef-NvidiaProprietary
+#
+# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual
+# property and proprietary rights in and to this material, related
+# documentation and any modifications thereto. Any use, reproduction,
+# disclosure or distribution of this material and related documentation
+# is subject to the Apache 2.0 License
+#
+# Disclaimer: This Local AI Inference Recipes Repo and its recipes are
+# provided for informational purposes only and were created with AI
+# assistance. They must be independently reviewed and validated for
+# accuracy before use. NVIDIA assumes no liability for any use of these
+# recipes or reliance upon them.
+
+schema_version: 4
+title: Qwen/Qwen3.8-Flash-Next · DGX Station · vLLM
+model: qwen/qwen3.8-flash-next
+hardware: dgx-station
+platform:
+  os: linux
+  execution: container
+backend: vllm
+backend_version: v0.32.0
+status: experimental
+spec_dec: mtp
+prerequisites:
+  - One DGX Station with a GB300 and about 135 GB of free disk for the checkpoint.
+  - Docker with the NVIDIA container runtime and permission to select the GB300 by UUID.
+limitations:
+  - Image input was not exercised in the measured run.
+precision:
+  label: NVFP4
+checkpoint:
+  target: https://huggingface.co/nvidia/Qwen3.8-Flash-Next-NVFP4
+  target_label: nvidia/Qwen3.8-Flash-Next-NVFP4
+  draft: null
+  draft_label: null
+concurrency: null
+topology:
+  summary: 1× DGX Station
+  gpu_count: 1
+  node_count: 1
+  tensor_parallel_size: 1
+sampling: null
+security: Evaluation configuration only. Host networking exposes vLLM on host interfaces; use a firewall or reverse proxy, a scoped read-only HF token, and an isolated cache. For production, pin tested image, model, and code revisions.
+runtime:
+  kind: container
+  label: Container (ARM64)
+  image: vllm/vllm-openai:v0.32.0-aarch64
+  image_url: https://hub.docker.com/r/vllm/vllm-openai/tags?name=v0.32.0-aarch64
+  setup_label: Start container
+  setup_target: single-node
+  setup_instructions: Set `HF_TOKEN` in the host environment (optional; the checkpoint is public). The DGX Station also carries an auxiliary display GPU, so the container is pinned to the GB300 by UUID.
+  setup_command: |
+    GPU_UUID=$(nvidia-smi --query-gpu=uuid,name --format=csv,noheader | \
+      awk -F, '$2 ~ /GB300/ {gsub(/ /,"",$1); print $1; exit}')
+
+    docker run --rm -it \
+      --gpus device="${GPU_UUID:?no GB300 GPU found}" \
+      --ipc host \
+      --network host \
+      --shm-size=16g \
+      --ulimit memlock=-1 \
+      --ulimit stack=67108864 \
+      -e HF_TOKEN=$HF_TOKEN \
+      -v ~/.cache/huggingface:/root/.cache/huggingface \
+      --entrypoint /bin/bash \
+      vllm/vllm-openai:v0.32.0-aarch64
+serve:
+  label: Launch
+  target: single-node
+  instructions: First launch downloads about 133 GB to ~/.cache/huggingface.
+  command: |
+    hf download nvidia/Qwen3.8-Flash-Next-NVFP4 --revision fc694b54fb0174e0913e6adf86691ef85a4ead47 --local-dir /root/.cache/huggingface/Qwen3.8-Flash-Next-NVFP4
+    export HF_HUB_OFFLINE=1
+
+    vllm serve /root/.cache/huggingface/Qwen3.8-Flash-Next-NVFP4 \
+      --served-model-name nvidia/Qwen3.8-Flash-Next-NVFP4 \
+      --host 0.0.0.0 \
+      --port 8000 \
+      --no-enable-flashinfer-autotune \
+      --max-num-seqs 32 \
+      --gpu-memory-utilization 0.95 \
+      --max-num-batched-tokens 8192 \
+      --enable-prefix-caching \
+      --distributed-executor-backend mp \
+      --compilation-config '{"mode": "none", "cudagraph_mode": "full_decode_only"}' \
+      --tensor-parallel-size 1 \
+      --enable-auto-tool-choice \
+      --tool-call-parser qwen3_xml \
+      --reasoning-parser qwen3 \
+      --speculative-config '{"method":"mtp","num_speculative_tokens":3}' \
+      --max-cudagraph-capture-size 128
+  port: 8000
+  api_model: nvidia/Qwen3.8-Flash-Next-NVFP4
+notes: 'On SPEED-Bench coding, MTP K=3 adds 64% per-user decode at 1 concurrent request, 54% at 4 and 33% aggregate at 16, versus the same checkpoint without `--speculative-config` (mean acceptance length 2.3-2.4). `--max-cudagraph-capture-size 128` keeps 32 sequences × 4 tokens inside CUDA graphs. The KV pool is about 5.4M tokens at the native 262,144-token context; 16 concurrent coding requests used under 10% of it. Startup takes about 5 minutes with the weights cached.'

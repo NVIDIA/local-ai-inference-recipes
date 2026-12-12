@@ -1,0 +1,84 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: LicenseRef-NvidiaProprietary
+#
+# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual
+# property and proprietary rights in and to this material, related
+# documentation and any modifications thereto. Any use, reproduction,
+# disclosure or distribution of this material and related documentation
+# is subject to the Apache 2.0 License
+#
+# Disclaimer: This Local AI Inference Recipes Repo and its recipes are
+# provided for informational purposes only and were created with AI
+# assistance. They must be independently reviewed and validated for
+# accuracy before use. NVIDIA assumes no liability for any use of these
+# recipes or reliance upon them.
+
+# The published command uses backend defaults for selected options.
+# Reported measurements additionally used the following launch options:
+#   --override-tensor "token_embd.weight=CUDA0"
+#   -fa on
+#   --fit off
+#   --ctx-checkpoints 0
+#   --image-max-tokens 1024
+#   --threads 8
+#   --spec-draft-override-tensor "mask_embd.weight=CUDA0"
+#   --seed 12345
+#   --alias inkling
+#   --prio 2
+#   --repeat-penalty 1
+#   --presence-penalty 0
+# Measurements remain attributed to that full measured configuration.
+# Measured environment: CUDA_VISIBLE_DEVICES=0; GGML_CUDA_GRAPH_OPT=1. Displayed command omits environment setup.
+# Measured 2026-12-07 with Unsloth target revision 8078d149286eec7193795413b9e0643da6d11fa1; original Unsloth Q8_0 DSpark draft SHA256 3da00cf7c31bbe5662b3c0d373ecf782d74d32ef43990acc158ce60c2add72e0.
+# SPEED rates are native arithmetic means of 80 conversation rates across 89 HTTP turns.
+# AA 0.3.4 default-v1 is a separate 8-task/168-turn exact-output replay (native cap 16384).
+# e2e_latency_ms_mean is AA whole-card measured_duration_ms, the repository E2E Completion Time convention; it is not mean request latency.
+# Sampling: temperature 1, top-p 1, top-k 0, min-p 0, repeat 1, presence 0, seed 12345, reasoning effort none.
+# Inference is native Windows ARM64 RTX Spark; AMD64 Python clients on a separate Windows host reach it through an SSH loopback relay. SPEED uses native server timings; AA E2E includes client/relay transport.
+# Measured ARM64 build used the CUDA 13.4 preview with three ggml/src/ggml-cuda/convert.cuh guards changed from CUDART_VERSION >= 13040 to >= 13050.
+schema_version: 2
+launch_id: default
+measured_at: '2026-12-07'
+harness:
+  name: llama.cpp SPEED-Bench Qualitative Coding
+  version: llama.cpp ee4671584cbb7da8a281e7ee846c61083fb63f58; wrapper SHA256 23dd909c7c8dd2ee7261bd2b751e771e6e7490d64b4405c1c15899f55a433355;
+system:
+  label: NVIDIA RTX Spark N1X
+  accelerator: NVIDIA RTX Spark N1X
+  accelerator_count: 1
+  operating_system: windows
+  os_version: Windows ARM64 10.0.28000.0
+  driver_version: '621.24'
+  cuda_version: '13.4'
+software:
+  model_revision: 8078d149286eec7193795413b9e0643da6d11fa1
+  backend_version: b12949
+  agentperf_version: 0.3.4
+  runtime_revision: ee4671584cbb7da8a281e7ee846c61083fb63f58
+profiles:
+  - id: coding
+    harnesses:
+      - name: llama.cpp SPEED-Bench Qualitative Coding
+        version: llama.cpp ee4671584cbb7da8a281e7ee846c61083fb63f58; wrapper SHA256 23dd909c7c8dd2ee7261bd2b751e771e6e7490d64b4405c1c15899f55a433355
+      - name: agentperf-local
+        version: 1fe80568c1e4b81b338ef276ccc6874a36d3704d
+    workload:
+      input_tokens: null
+      context_tokens: 131072
+      dataset: nvidia/SPEED-Bench
+      profile: qualitative
+      category: coding
+      conversations: 80
+      throughput_aggregation: conversation
+      output_tokens: 8192
+      concurrency: 1
+      requests: 89
+      warmup_requests: 0
+    results:
+      prefill_tokens_per_second_mean: 574.7013129424412
+      decode_tokens_per_second_mean: 50.33717697949964
+      e2e_latency_ms_mean: 1819790.5891991686
+    result_harness:
+      prefill_tokens_per_second_mean: llama.cpp SPEED-Bench Qualitative Coding
+      decode_tokens_per_second_mean: llama.cpp SPEED-Bench Qualitative Coding
+      e2e_latency_ms_mean: agentperf-local
