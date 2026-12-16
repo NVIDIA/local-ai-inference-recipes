@@ -1,0 +1,66 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: LicenseRef-NvidiaProprietary
+#
+# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual
+# property and proprietary rights in and to this material, related
+# documentation and any modifications thereto. Any use, reproduction,
+# disclosure or distribution of this material and related documentation
+# is subject to the Apache 2.0 License
+#
+# Disclaimer: This Local AI Inference Recipes Repo and its recipes are
+# provided for informational purposes only and were created with AI
+# assistance. They must be independently reviewed and validated for
+# accuracy before use. NVIDIA assumes no liability for any use of these
+# recipes or reliance upon them.
+
+schema_version: 2
+launch_id: default
+measured_at: "2026-11-02"
+
+harness:
+  name: aiperf
+  version: "0.13.0"
+
+system:
+  label: 4x NVIDIA DGX Spark 128 GB (RoCE)
+  accelerator: NVIDIA GB10
+  accelerator_count: 4
+  operating_system: linux
+  os_version: Ubuntu 24.04.4 LTS
+  driver_version: "580.142"
+
+software:
+  model_revision: 1bae0e1088993b9b82de08f59de5be5a34e42170
+  backend_version: "0.1.dev21830+g8244d1c44.d20261102"
+  agentperf_version: "0.3.4"
+  runtime_revision: sha256:19ab778dd57f019c44caf5df91a671cf688923d1ca9fa8ce92be0c9acb46d215
+
+profiles:
+  - id: coding
+    harnesses:
+      - name: aiperf
+        version: "0.13.0"
+      - name: agentperf-local
+        version: 1fe80568c1e4b81b338ef276ccc6874a36d3704d
+    # Workload fields describe AIPerf only. AA 0.3.4 uses agentperf-default-v1:
+    # 8 tasks, 168 successful measured turns, exact output lengths (30,883
+    # server output tokens), tool_choice none, no tool delay, 262,144-token
+    # served context (not reduced).
+    workload:
+      input_tokens: null
+      dataset: nvidia/SPEED-Bench
+      profile: qualitative
+      category: coding
+      throughput_aggregation: request
+      output_tokens: 8192
+      concurrency: 1
+      requests: 10
+      warmup_requests: 3
+    results:
+      # Mean of 3 runs (77.86-81.71 tok/s).
+      decode_tokens_per_second_mean: 79.73
+      # Median of 3 AA Perf runs (E2E 451.50-456.87 s), AA whole-replay measured_duration_ms.
+      e2e_latency_ms_mean: 451976.18
+    result_harness:
+      decode_tokens_per_second_mean: aiperf
+      e2e_latency_ms_mean: agentperf-local

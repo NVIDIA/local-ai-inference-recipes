@@ -1,0 +1,73 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: LicenseRef-NvidiaProprietary
+#
+# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual
+# property and proprietary rights in and to this material, related
+# documentation and any modifications thereto. Any use, reproduction,
+# disclosure or distribution of this material and related documentation
+# is subject to the Apache 2.0 License
+#
+# Disclaimer: This Local AI Inference Recipes Repo and its recipes are
+# provided for informational purposes only and were created with AI
+# assistance. They must be independently reviewed and validated for
+# accuracy before use. NVIDIA assumes no liability for any use of these
+# recipes or reliance upon them.
+
+schema_version: 4
+title: nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B · NVIDIA RTX Spark N1X · Q4_K_M
+model: nvidia/nemotron-bolt-e2b
+hardware: rtx-spark
+platform:
+  os: windows
+  execution: native
+backend: llama-cpp
+backend_version: b12930
+status: experimental
+min_vidmem_gb: null
+prerequisites:
+  - Use a fresh PowerShell 7.3 or newer session with Windows or Standard native argument passing.
+  - Use the b12930 Windows arm64 CUDA 13.5 release with its matching CUDA runtime DLLs beside llama-server.exe.
+  - Set HF_TOKEN to a read-only token with access to the linked target checkpoint.
+  - Use default llama-server and CUDA settings with no inherited LLAMA_ARG_* or GGML_CUDA_* overrides.
+limitations:
+  - Text-only, single-user configuration; image input, tool execution and concurrent serving are not covered.
+  - For benchmarking on Spark, use x64 Python 3.12 under emulation with the native ARM64 server.
+  - The NVIDIA unified-memory counter does not measure total model or system RAM.
+precision:
+  label: Q4_K_M
+checkpoint:
+  target: https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-2GB/blob/main/Nemotron-3.5-Bolt-E2B-Q4_K_M.gguf
+  target_label: nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-2GB/Nemotron-3.5-Bolt-E2B-Q4_K_M.gguf
+  draft: null
+  draft_label: null
+concurrency: 1
+topology: null
+security: null
+runtime: null
+serve:
+  label: Launch
+  target: single-node
+  instructions: Run in PowerShell 7.3 or newer from the extracted b12930 directory. llama-server downloads the target GGUF into its normal cache and uses default CUDA graph behavior and F16 KV. Automatic projector loading is disabled.
+  command: |-
+    .\llama-server.exe `
+      -hf nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-2GB `
+      -hff Nemotron-3.5-Bolt-E2B-Q4_K_M.gguf `
+      --no-mmproj `
+      --port 9931 `
+      -ngl 999 `
+      --ctx-size 65536 `
+      --batch-size 1024 `
+      --ubatch-size 1024 `
+      --threads 4 `
+      --threads-batch 8 `
+      -fa on `
+      --parallel 1 `
+      --fit off `
+      --backend-sampling `
+      --chat-template-kwargs '{"enable_thinking":false,"conversational_mode":false}' `
+      --temp 1 `
+      --top-k 64 `
+      --top-p 0.95 `
+      --min-p 0
+  port: 9931
+  api_model: nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-2GB

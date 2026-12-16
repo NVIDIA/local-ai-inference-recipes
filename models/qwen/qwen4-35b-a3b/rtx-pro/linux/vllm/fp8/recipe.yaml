@@ -1,0 +1,98 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: LicenseRef-NvidiaProprietary
+#
+# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual
+# property and proprietary rights in and to this material, related
+# documentation and any modifications thereto. Any use, reproduction,
+# disclosure or distribution of this material and related documentation
+# is subject to the Apache 2.0 License
+#
+# Disclaimer: This Local AI Inference Recipes Repo and its recipes are
+# provided for informational purposes only and were created with AI
+# assistance. They must be independently reviewed and validated for
+# accuracy before use. NVIDIA assumes no liability for any use of these
+# recipes or reliance upon them.
+
+schema_version: 4
+title: Qwen/Qwen4-35B-A3B · RTX PRO 6000 · vLLM
+model: qwen/qwen4-35b-a3b
+hardware: rtx-pro
+platform:
+  os: linux
+  execution: container
+backend: vllm
+backend_version: 0.1.dev26393+gf247de72b
+status: experimental
+spec_dec: mtp
+prerequisites:
+  - Docker with NVIDIA GPU access and Hugging Face access to the checkpoint.
+precision:
+  label: FP8
+checkpoint:
+  target: https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8
+  target_label: Qwen/Qwen4-35B-A3B-FP8
+  draft: null
+  draft_label: null
+concurrency: null
+topology:
+  summary: 1× RTX PRO 6000
+  gpu_count: 1
+  node_count: 1
+  tensor_parallel_size: 1
+sampling: null
+security: Evaluation configuration only. Use a scoped read-only HF token, and an isolated cache. For production, pin tested image, model, and code revisions.
+runtime:
+  kind: container
+  label: Container (mutable)
+  image: vllm/vllm-openai:qwen4
+  image_url: https://hub.docker.com/r/vllm/vllm-openai/tags?name=qwen4
+  setup_label: Start container
+  setup_target: single-node
+  setup_instructions: Set `HF_TOKEN` in the host environment.
+  setup_command: |
+    docker run --rm -it \
+      --gpus all \
+      --ipc host \
+      --network host \
+      --shm-size=16g \
+      --ulimit memlock=-1 \
+      --ulimit stack=67108864 \
+      -e HF_TOKEN \
+      -e VLLM_DISABLE_SHARED_EXPERTS_STREAM=0 \
+      -v ~/.cache/huggingface:/root/.cache/huggingface \
+      --entrypoint /bin/bash \
+      vllm/vllm-openai:qwen4
+serve:
+  label: Launch
+  target: single-node
+  instructions: null
+  command: |
+    vllm serve Qwen/Qwen4-35B-A3B-FP8 \
+      --host 127.0.0.1 \
+      --port 8000 \
+      --tensor-parallel-size 1 \
+      --trust-remote-code \
+      --limit-mm-per-prompt '{"image":2,"video":1}' \
+      --mm-encoder-tp-mode data \
+      --mm-processor-cache-gb 0 \
+      --dtype bfloat16 \
+      --max-model-len 1048576 \
+      --gpu-memory-utilization 0.92 \
+      --max-num-seqs 16 \
+      --max-num-batched-tokens 8192 \
+      --enable-chunked-prefill \
+      --enable-prefix-caching \
+      --engram-config '{"cpu_offload":false,"disk_offload":true}' \
+      --load-format safetensors \
+      --safetensors-load-strategy lazy \
+      --moe-backend auto \
+      --generation-config auto \
+      --enable-auto-tool-choice \
+      --tool-call-parser qwen4 \
+      --reasoning-parser qwen4 \
+      --compilation-config '{"mode":"none","cudagraph_mode":"full_decode_only"}' \
+      --max-cudagraph-capture-size 96 \
+      --speculative-config '{"method":"mtp","num_speculative_tokens":2}'
+  port: 8000
+  api_model: Qwen/Qwen4-35B-A3B-FP8
+notes: null

@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: LicenseRef-NvidiaProprietary
+#
+# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual
+# property and proprietary rights in and to this material, related
+# documentation and any modifications thereto. Any use, reproduction,
+# disclosure or distribution of this material and related documentation
+# is subject to the Apache 2.0 License
+#
+# Disclaimer: This Local AI Inference Recipes Repo and its recipes are
+# provided for informational purposes only and were created with AI
+# assistance. They must be independently reviewed and validated for
+# accuracy before use. NVIDIA assumes no liability for any use of these
+# recipes or reliance upon them.
+
+schema_version: 1
+id: sglang
+display_name: SGLang
+protocol: openai-compatible
+upstream: https://github.com/sgl-project/sglang
+container_default: lmsysorg/sglang:v0.5.23
+notes: |-
+  Recipes are self-contained: each declares its selected image and complete
+  Docker startup and model-specific launch commands. Use the fallback default
+  only when the source supplies neither an image nor a startup command.
+
+  Known images: [lmsysorg/sglang:v0.5.23](https://hub.docker.com/r/lmsysorg/sglang/tags?name=v0.5.23)
+  (fallback default).
+
+  Evaluation only: host networking exposes SGLang on host interfaces. Use a
+  firewall or reverse proxy, a scoped read-only HF token, and an isolated cache;
+  pin tested image, model, and code revisions for production.

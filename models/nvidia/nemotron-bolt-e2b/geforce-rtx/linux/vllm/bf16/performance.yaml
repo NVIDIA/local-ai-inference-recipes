@@ -1,0 +1,56 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: LicenseRef-NvidiaProprietary
+#
+# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual
+# property and proprietary rights in and to this material, related
+# documentation and any modifications thereto. Any use, reproduction,
+# disclosure or distribution of this material and related documentation
+# is subject to the Apache 2.0 License
+#
+# Disclaimer: This Local AI Inference Recipes Repo and its recipes are
+# provided for informational purposes only and were created with AI
+# assistance. They must be independently reviewed and validated for
+# accuracy before use. NVIDIA assumes no liability for any use of these
+# recipes or reliance upon them.
+
+schema_version: 2
+launch_id: default
+measured_at: '2026-12-08'
+harness:
+  name: aiperf
+  version: 0.12.0
+system:
+  label: RTX 5090
+  accelerator: RTX 5090
+  accelerator_count: 1
+  operating_system: linux
+  os_version: Ubuntu 24.04.5 LTS
+  driver_version: NVIDIA-Linux-x86_64-610.79
+  cuda_version: '13.3'
+software:
+  model_revision: a72c56a64fbff24246ca8ffb44e7e445c1d08631
+  agentperf_version: 0.3.4
+  runtime_revision: sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1
+profiles:
+  - id: coding
+    harnesses:
+      - name: aiperf
+        version: 0.12.0
+      - name: agentperf-local
+        version: 0.3.4
+    workload:
+      dataset: nvidia/SPEED-Bench
+      profile: qualitative
+      category: coding
+      input_tokens: null
+      context_tokens: 131072
+      output_tokens: 8192
+      concurrency: 1
+      requests: 10
+      warmup_requests: 3
+    results:
+      decode_tokens_per_second_mean: 239.5867509861579
+      e2e_latency_ms_mean: 164391.9387599992
+    result_harness:
+      decode_tokens_per_second_mean: aiperf
+      e2e_latency_ms_mean: agentperf-local

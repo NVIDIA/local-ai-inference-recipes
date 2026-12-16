@@ -1,0 +1,67 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: LicenseRef-NvidiaProprietary
+#
+# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual
+# property and proprietary rights in and to this material, related
+# documentation and any modifications thereto. Any use, reproduction,
+# disclosure or distribution of this material and related documentation
+# is subject to the Apache 2.0 License
+#
+# Disclaimer: This Local AI Inference Recipes Repo and its recipes are
+# provided for informational purposes only and were created with AI
+# assistance. They must be independently reviewed and validated for
+# accuracy before use. NVIDIA assumes no liability for any use of these
+# recipes or reliance upon them.
+
+# AIPerf speed_bench_coding: 89 requests (1 warmup), OSL 8192, concurrency 1, streaming chat, server token counts.
+# Prefill and decode are AIPerf Active Prefill/Decode Throughput averages.
+# AA Perf: agentperf-local 0.4.0 (e1258d8a), agentperf-default-v1 replay, policy=exact, tool-choice none, recipe sampling.
+# e2e_latency_ms_mean is agentperf's whole-run measured_duration_ms (E2E Completion Time).
+# First of 2 AA Perf runs (168 turns, 8 tasks); the second measured 1178159 ms (0.95% lower).
+schema_version: 2
+launch_id: default
+measured_at: '2026-12-10'
+harness:
+  name: aiperf
+  version: 0.12.0
+system:
+  label: NVIDIA GeForce RTX 5090
+  accelerator: NVIDIA GeForce RTX 5090
+  accelerator_count: 1
+  operating_system: windows
+  os_version: Windows 10.0.26300.0 AMD64
+  driver_version: '621.47'
+  cuda_version: '13.5'
+software:
+  model_revision: 084c631ac221016019d6e0a863afe92d90edd3b0
+  backend_version: b13101
+  agentperf_version: '0.4.0'
+  runtime_revision: 882eca0e008e73a3f475e86416c10d59c6c0ca90
+profiles:
+  - id: coding
+    harnesses:
+      - name: aiperf
+        version: 0.12.0
+      - name: agentperf-local
+        version: e1258d8a266d482d94fa58cba4c5df0135d1ffd3
+    workload:
+      input_tokens: null
+      context_tokens: 65536
+      dataset: nvidia/SPEED-Bench
+      profile: qualitative
+      category: coding
+      conversations: 80
+      output_tokens: 8192
+      concurrency: 1
+      requests: 89
+      warmup_requests: 1
+      tokenizer: Qwen/Qwen3.8-Flash-Next
+      tokenizer_revision: 812d96e10a0dd82b69d749e68693698cf6c36daa
+    results:
+      prefill_tokens_per_second_mean: 283.07
+      decode_tokens_per_second_mean: 72.11
+      e2e_latency_ms_mean: 1189505.7177000418
+    result_harness:
+      prefill_tokens_per_second_mean: aiperf
+      decode_tokens_per_second_mean: aiperf
+      e2e_latency_ms_mean: agentperf-local

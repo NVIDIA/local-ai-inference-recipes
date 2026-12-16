@@ -1,0 +1,65 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: LicenseRef-NvidiaProprietary
+#
+# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual
+# property and proprietary rights in and to this material, related
+# documentation and any modifications thereto. Any use, reproduction,
+# disclosure or distribution of this material and related documentation
+# is subject to the Apache 2.0 License
+#
+# Disclaimer: This Local AI Inference Recipes Repo and its recipes are
+# provided for informational purposes only and were created with AI
+# assistance. They must be independently reviewed and validated for
+# accuracy before use. NVIDIA assumes no liability for any use of these
+# recipes or reliance upon them.
+
+# AIPerf decode comes from `active_decode_throughput.avg`.
+# AIPerf prefill comes from `active_prefill_throughput.avg`.
+# Completion time is AA AgentPerf-local's whole-replay `measured_duration_ms`.
+schema_version: 2
+status: optimized
+launch_id: default
+measured_at: "2026-12-13"
+harness:
+  name: aiperf
+  version: "0.12.0"
+system:
+  label: NVIDIA GeForce RTX 5090
+  accelerator: NVIDIA GeForce RTX 5090
+  accelerator_count: 1
+  operating_system: windows
+  os_version: "Microsoft Windows 11 Enterprise 10.0.26300 64-bit"
+  driver_version: "617.42"
+  cuda_version: "13.3.73"
+software:
+  model_revision: 8078d149286eec7193795413b9e0643da6d11fa1
+  backend_version: b12949
+  runtime_revision: ee4671584cbb7da8a281e7ee846c61083fb63f58
+  agentperf_version: "0.3.4"
+profiles:
+  - id: coding
+    harnesses:
+      - name: aiperf
+        version: "0.12.0"
+      - name: agentperf-local
+        version: 1fe80568c1e4b81b338ef276ccc6874a36d3704d
+    workload:
+      input_tokens: null
+      context_tokens: 262144
+      dataset: nvidia/SPEED-Bench
+      profile: qualitative
+      category: coding
+      conversations: 80
+      output_tokens: 8192
+      concurrency: 1
+      requests: 89
+      warmup_requests: 1
+      tokenizer: thinkingmachines/Inkling-2-Mini
+    results:
+      prefill_tokens_per_second_mean: 2623.1666605882833
+      decode_tokens_per_second_mean: 182.5454232869217
+      e2e_latency_ms_mean: 211408.4855997644
+    result_harness:
+      prefill_tokens_per_second_mean: aiperf
+      decode_tokens_per_second_mean: aiperf
+      e2e_latency_ms_mean: agentperf-local
